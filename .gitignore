@@ -1,0 +1,6 @@
+# pnpm installation directories
+node_modules/
+
+# pnpm build directory
+dist/
+out/
