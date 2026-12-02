@@ -11,7 +11,8 @@ declare global {
         list: () => Promise<ProjectSummary[]>;
         create: (project: CvProject) => Promise<ProjectRecord>;
         save: (id: string, project: CvProject) => Promise<ProjectRecord>;
-        load: (id: string) => Promise<CvProject>;
+        load: (id: string) => Promise<ProjectRecord>;
+        delete: (id: string) => Promise<void>;
       };
     };
   }

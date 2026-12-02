@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "pnpm --filter @cvmaker/cv-core build && pnpm --filter @cvmaker/desktop dev",
     "build": "pnpm -r --if-present build",
-    "test": "pnpm --filter @cvmaker/cv-core test",
+    "test": "pnpm --filter @cvmaker/cv-core build && vitest run --reporter=tree",
     "typecheck": "pnpm --filter @cvmaker/cv-core build && pnpm -r --if-present typecheck"
   },
   "devDependencies": {

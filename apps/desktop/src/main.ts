@@ -55,6 +55,11 @@ function registerProjectHandlers(): void {
       return store.save(id, result.data);
     }
   );
+
+  ipcMain.handle("projects:delete", async (_event, inputId: unknown) => {
+    const id = requireId(inputId);
+    await store.delete(id);
+  });
 }
 
 async function createWindow(): Promise<void> {

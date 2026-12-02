@@ -16,8 +16,11 @@ const cvMakerApi = {
     save: (id: string, project: CvProject): Promise<ProjectRecord> =>
       ipcRenderer.invoke("projects:save", id, project),
 
-    load: (id: string): Promise<CvProject> =>
+    load: (id: string): Promise<ProjectRecord> =>
       ipcRenderer.invoke("projects:load", id),
+
+    delete: (id: string): Promise<void> =>
+      ipcRenderer.invoke("projects:delete", id),
   }
 };
 

@@ -6,6 +6,7 @@ import {
   rename,
   rm,
   stat,
+  unlink,
   writeFile,
 } from "node:fs/promises";
 import { join } from "node:path";
@@ -108,6 +109,20 @@ export class JsonProjectStore {
     await this.writeAtomically(id, validProject);
 
     return { id, project: validProject };
+  }
+
+  async delete(id: string): Promise<void> {
+    this.assertValidId(id);
+
+    try {
+      await unlink(this.filePath(id));
+    } catch (error) {
+      if (isNodeErrorWithCode(error, "ENOENT")) {
+        throw new ProjectNotFoundError(`Project with ID ${id} not found`);
+      }
+      
+      throw error;
+    }
   }
 
   private validate(project: CvProject): CvProject {
