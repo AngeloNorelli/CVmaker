@@ -1,30 +1,36 @@
 import { useDisclosure } from "@mantine/hooks";
 import { 
   createDefaultCvProject, 
-  type ProjectRecord, 
+  type CvProject, 
   type ProjectSummary,
 } from "@cvmaker/cv-core";
 import {
   Alert, 
   AppShell, 
   Burger,
-  Button, 
+  Button,
   Group,
   Stack,
   Text, 
   Title 
 } from "@mantine/core";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import SidePanel from "./SidePanel";
+import CvEditor from "./components/CvEditor";
+
+type SaveStatus = "saved" | "unsaved" | "saving" | "error";
 
 export default function App() {
   const [navbarOpen, { toggle: toggleNavbar }] = useDisclosure(true);
   const [activePage, setActivePage] = useState<"projects" | "editor">("projects");
-  const [project, setProject] = useState<ProjectRecord | null>(null);
   const [creatingProject, setCreatingProject] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [cvProject, setCvProject] = useState<CvProject | null>(null);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
+  const [isDirty, setIsDirty] = useState(false);
+  const revision = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,7 +59,8 @@ export default function App() {
         createDefaultCvProject(),
       );
 
-      setProject(created);
+      setActiveProjectId(created.id);
+      setCvProject(created.project);
       setProjects((previousProjects) => [
         {
           id: created.id,
@@ -71,6 +78,65 @@ export default function App() {
       setCreatingProject(false);
     }
   }
+
+  async function handleOpenProject(id: string) {
+    setError(null);
+
+    try {
+      const loaded = await window.cvMaker.projects.load(id);
+      setActiveProjectId(loaded.id);
+      setCvProject(loaded.project);
+      setActivePage("editor");
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "Unable to load project."
+      );
+    }
+  }
+
+  function handleEditorChange(nextProject: CvProject) {
+    revision.current += 1;
+    setCvProject(nextProject);
+    setProjects((previousProjects) =>
+      previousProjects.map((item) =>
+        item.id === activeProjectId
+          ? { ...item, name: nextProject.name }
+          : item,
+      ),
+    );
+    setIsDirty(true);
+    setSaveStatus("unsaved");
+  }
+
+  const handleSave = useCallback(async () => {
+    if (!activeProjectId || !cvProject) return;
+
+    const savedRevision = revision.current;
+    setSaveStatus("saving");
+    setError(null);
+
+    try {
+      await window.cvMaker.projects.save(activeProjectId, cvProject);
+
+      if (revision.current === savedRevision) {
+        setIsDirty(false);
+        setSaveStatus("saved");
+      }
+    } catch (cause) {
+      setSaveStatus("error");
+      setError(cause instanceof Error ? cause.message : "Unable to save project.");
+    }
+  }, [activeProjectId, cvProject, isDirty]);
+
+  useEffect(() => {
+    if (!isDirty || !activeProjectId || !cvProject) return;
+
+    const timeout = window.setTimeout(() => {
+      void handleSave();
+    }, 10000);
+
+    return () => window.clearTimeout(timeout);
+  }, [activeProjectId, cvProject, isDirty, handleSave]);
   
   return (
     <AppShell
@@ -86,33 +152,33 @@ export default function App() {
       padding="lg"
     >
       <AppShell.Header>
-        <Group h="100%" px="md" gap="sm">
-          <Burger 
-            opened={navbarOpen} 
-            onClick={toggleNavbar}
-            size="sm"
-            aria-label={navbarOpen ? "Close navigation" : "Open navigation"}
-          />
-          <Title order={4}>CV Maker</Title>
+        <Group h="100%" px="md" gap="sm" justify="space-between">
+          <Group>
+            <Burger 
+              opened={navbarOpen} 
+              onClick={toggleNavbar}
+              size="sm"
+              aria-label={navbarOpen ? "Close navigation" : "Open navigation"}
+            />
+            <Title order={4}>CV Maker</Title>
+          </Group>
+          {activePage === "editor" && (
+            <Button
+              variant="subtle"
+              onClick={() => setActivePage("projects")}
+            >
+              Return to projects
+            </Button>
+          )}
         </Group>
       </AppShell.Header>
       
       <SidePanel
         projects={projects}
-        onProjectClick={async (id) => {
-          try {
-            const loaded = await window.cvMaker.projects.load(id);
-            setProject(loaded);
-            setActivePage("editor");
-            setError(null);
-          } catch (cause) {
-            setError(
-              cause instanceof Error ? cause.message : "Unable to load project."
-            );
-          }
-        }} 
+        onProjectClick={handleOpenProject} 
         onNewProject={handleNewProject}
         creatingProject={creatingProject}
+        selectedProjectId={activeProjectId ?? undefined}
       />
 
       <AppShell.Main>
@@ -131,20 +197,15 @@ export default function App() {
               </Text>
             </>
           ) : (
-            <>
-              <Group justify="space-between">
-                <Title order={2}>{project?.project.name ?? "New Project"}</Title>
-                <Button
-                  variant="subtle"
-                  onClick={() => setActivePage("projects")}
-                >
-                  Return to projects
-                </Button>
-              </Group>
-              <Text c="dimmed">
-                Project saved on this device. You can edit it here.
-              </Text>
-            </>
+            cvProject && (
+              <CvEditor 
+                project={cvProject}
+                onChange={handleEditorChange}
+                onSave={handleSave}
+                isDirty={isDirty}
+                saveStatus={saveStatus}
+              />
+            )
           )}
         </Stack>
       </AppShell.Main>
