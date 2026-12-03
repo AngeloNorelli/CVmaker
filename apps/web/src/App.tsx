@@ -117,6 +117,14 @@ export default function App() {
 
     try {
       await window.cvMaker.projects.save(activeProjectId, cvProject);
+      
+      setProjects((previousProjects) =>
+        previousProjects.map((item) =>
+          item.id === activeProjectId
+            ? { ...item, updatedAt: new Date().toISOString() }
+            : item,
+        ),
+      );
 
       if (revision.current === savedRevision) {
         setIsDirty(false);
