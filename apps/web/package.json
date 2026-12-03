@@ -5,6 +5,8 @@
   "type": "module",
   "dependencies": {
     "@cvmaker/cv-core": "workspace:*",
+    "@mantine/core": "^9.8.3",
+    "@mantine/hooks": "^9.8.3",
     "react": "^19.3.1",
     "react-dom": "19.3.1"
   },

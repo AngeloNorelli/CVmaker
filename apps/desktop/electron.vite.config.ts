@@ -23,6 +23,10 @@ export default defineConfig({
         input: {
           index: resolve(desktopDir, "src/preload.ts"),
         },
+        output: {
+          format: "cjs",
+          entryFileNames: "index.cjs",
+        },
       },
     },
   },
