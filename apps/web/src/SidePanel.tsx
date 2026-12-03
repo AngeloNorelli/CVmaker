@@ -6,6 +6,7 @@ type SidePanelProps = {
   onProjectClick: (id: string) => void;
   onNewProject?: () => void;
   creatingProject?: boolean;
+  selectedProjectId?: string;
 }
 
 export default function SidePanel({
@@ -13,7 +14,8 @@ export default function SidePanel({
   onProjectClick,
   onNewProject,
   creatingProject,
-}: SidePanelProps) {
+  selectedProjectId,
+}: Readonly<SidePanelProps>) {
   return (
     <AppShell.Navbar p="md">
       <Stack gap="lg">
@@ -38,6 +40,7 @@ export default function SidePanel({
                   key={project.id}
                   label={project.name}
                   onClick={() => onProjectClick(project.id)}
+                  active={selectedProjectId === project.id}
                 />
               ))
             )}
