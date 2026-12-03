@@ -58,7 +58,7 @@ export default function App() {
         {
           id: created.id,
           name: created.project.name,
-          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         },
         ...previousProjects.filter((item) => item.id !== created.id),
       ]);
