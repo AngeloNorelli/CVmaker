@@ -145,6 +145,36 @@ export default function App() {
 
     return () => window.clearTimeout(timeout);
   }, [activeProjectId, cvProject, isDirty, handleSave]);
+
+  async function handleDeleteProject(): Promise<boolean> {
+    if (!activeProjectId || !cvProject) return false;
+
+    setError(null);
+
+    try {
+      if (isDirty) {
+        await handleSave();
+      }
+
+      await window.cvMaker.projects.delete(activeProjectId);
+
+      setProjects((current) => 
+        current.filter((item) => item.id !== activeProjectId)
+      );
+      setActiveProjectId(null);
+      setCvProject(null);
+      setIsDirty(false);
+      setSaveStatus("saved");
+      setActivePage("projects");
+
+      return true;
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "Unable to delete project."
+      );
+      return false;
+    }
+  }
   
   return (
     <AppShell
@@ -209,6 +239,7 @@ export default function App() {
               <CvEditor 
                 project={cvProject}
                 onChange={handleEditorChange}
+                onDeleteProject={handleDeleteProject}
                 onSave={handleSave}
                 isDirty={isDirty}
                 saveStatus={saveStatus}
