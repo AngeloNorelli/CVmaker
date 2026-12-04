@@ -2,8 +2,10 @@ import { z } from "zod";
 
 const requiredText = z.string().trim().min(1);
 const text = z.string().trim();
+const itemId = z.uuid();
 
 const experienceItemSchema = z.object({
+  id: itemId,
   role: requiredText,
   company: requiredText,
   startDate: text,
@@ -12,6 +14,7 @@ const experienceItemSchema = z.object({
 }).strict();
 
 const EducationItemSchema = z.object({
+  id: itemId,
   degree: requiredText,
   institution: requiredText,
   startDate: text,
@@ -20,21 +23,25 @@ const EducationItemSchema = z.object({
 }).strict();
 
 const skillItemSchema = z.object({
+  id: itemId,
   name: requiredText,
 }).strict();
 
 const projectItemSchema = z.object({
+  id: itemId,
   title: requiredText,
   description: text,
   link: text.optional(),
 }).strict();
 
 const languageItemSchema = z.object({
+  id: itemId,
   name: requiredText,
   proficiency: text,
 }).strict();
 
 const customItemSchema = z.object({
+  id: itemId,
   label: text,
   content: text,
 }).strict();
@@ -90,12 +97,12 @@ export const cvSectionSchema = z.discriminatedUnion("type", [
 ]);
 
 export const cvProjectSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   name: requiredText,
 
   personalInfo: z.object({
     fullName: requiredText,
-    email: z.union([z.string().trim().email(), z.literal("")]),
+    email: z.union([z.email(), z.literal("")]),
     phone: text,
     location: text,
     headline: text,
