@@ -17,7 +17,7 @@ export function SummarySectionEditor({
     <Stack gap="sm">
       {section.items.map((item, index) => (
         <EntryCard
-          key={item.content}
+          key={item.id}
           title={`Summary Item ${index + 1}`}
           onRemove={() =>
             onChange({

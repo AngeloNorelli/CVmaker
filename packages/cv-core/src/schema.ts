@@ -56,7 +56,11 @@ export const cvSectionSchema = z.discriminatedUnion("type", [
   z.object({
     ...sectionBase,
     type: z.literal("summary"),
-    items: z.array(z.object({ content: text }).strict()),
+    items: z.array(
+      z.object({
+        id: itemId,
+        content: text, 
+      }).strict()),
   }).strict(),
 
   z.object({
@@ -97,7 +101,7 @@ export const cvSectionSchema = z.discriminatedUnion("type", [
 ]);
 
 export const cvProjectSchema = z.object({
-  schemaVersion: z.literal(2),
+  schemaVersion: z.literal(3),
   name: requiredText,
 
   personalInfo: z.object({

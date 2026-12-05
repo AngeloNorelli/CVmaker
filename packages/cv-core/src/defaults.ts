@@ -2,7 +2,7 @@ import type { CvProject } from "./schema.js";
 
 export function createDefaultCvProject(): CvProject {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     name: "New CV Project",
 
     personalInfo: {
