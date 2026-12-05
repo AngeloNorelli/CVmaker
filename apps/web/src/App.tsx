@@ -15,8 +15,11 @@ import {
   Title 
 } from "@mantine/core";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { Allotment } from "allotment";
+import "allotment/dist/style.css";
 import SidePanel from "./SidePanel";
 import CvEditor from "./components/CvEditor";
+import CvPreview from "./components/CvPreview";
 
 type SaveStatus = "saved" | "unsaved" | "saving" | "error";
 
@@ -236,14 +239,24 @@ export default function App() {
             </>
           ) : (
             cvProject && (
-              <CvEditor 
-                project={cvProject}
-                onChange={handleEditorChange}
-                onDeleteProject={handleDeleteProject}
-                onSave={handleSave}
-                isDirty={isDirty}
-                saveStatus={saveStatus}
-              />
+              <div style={{ height: "calc(100dvh - 120px)", minHeight: 0 }}>
+                <Allotment>
+                  <Allotment.Pane minSize={320}>
+                    <CvEditor 
+                      project={cvProject}
+                      onChange={handleEditorChange}
+                      onDeleteProject={handleDeleteProject}
+                      onSave={handleSave}
+                      isDirty={isDirty}
+                      saveStatus={saveStatus}
+                    />
+                  </Allotment.Pane>
+
+                  <Allotment.Pane minSize={360}>
+                    <CvPreview project={cvProject} />
+                  </Allotment.Pane>
+                </Allotment>
+              </div>
             )
           )}
         </Stack>

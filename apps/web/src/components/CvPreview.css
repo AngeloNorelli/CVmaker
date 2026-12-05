@@ -1,0 +1,51 @@
+.cv-preview {
+  height: 100%;
+  overflow: auto;
+  padding: 24px;
+  background: var(--mantine-color-dark-8);
+}
+
+.cv-page {
+  box-sizing: border-box;
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 28%);
+}
+
+.cv-page__header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #d8dbe2;
+}
+
+.cv-page__name {
+  margin-bottom: 4px;
+  font-size: 26pt;
+}
+
+.cv-page__section-title {
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #d8dbe2;
+  font-size: 13pt;
+  text-transform: uppercase;
+}
+
+.cv-page__entry {
+  margin-bottom: 12px;
+}
+
+.cv-page__entry-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cv-page__body {
+  white-space: pre-wrap;
+}
+
+.cv-page__list {
+  margin: 0;
+  padding-left: 20px;
+}
