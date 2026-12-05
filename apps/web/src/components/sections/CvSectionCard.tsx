@@ -15,7 +15,7 @@ import {
   Button,
   Stack,
   Badge,
-  TextInput, 
+  TextInput,
 } from "@mantine/core";
 import { IconArrowUp, IconArrowDown, IconTrash } from '@tabler/icons-react';
 
@@ -92,7 +92,7 @@ export default function CvSectionCard({
 
   return (
     <Accordion variant="separated" order={3} defaultValue={section.id}>
-      <Accordion.Item value={section.id}>
+      <Accordion.Item value={section.id} mb="sm">
         <Group gap="xs" wrap="nowrap">
           <Accordion.Control>
             <Group>

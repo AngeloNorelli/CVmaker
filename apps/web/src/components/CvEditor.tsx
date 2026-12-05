@@ -11,6 +11,7 @@ import {
   ActionIcon,
   Select,
   Modal,
+  ScrollArea,
 } from "@mantine/core";
 import { 
   IconSettings,
@@ -152,7 +153,7 @@ export default function CvEditor({
   }
 
   return (
-    <Stack gap="md">
+    <Stack gap="md" mr="sm">
       <Group justify="space-between">
         <Group>
           <ProjectNameEditor
@@ -173,8 +174,8 @@ export default function CvEditor({
           <Text>
             {saveStatus === "saved" && "Saved"}
             {saveStatus === "saving" && "Saving..."}
-            {saveStatus === "error" && "Error saving"}
-            {saveStatus === "unsaved" && "Unsaved changes"}
+            {saveStatus === "error" && "Error"}
+            {saveStatus === "unsaved" && "Unsaved"}
           </Text>
           <Button
             onClick={() => onSave()}
@@ -199,71 +200,77 @@ export default function CvEditor({
         </Group>
       </Group>
 
-      <PersonalInfoSectionEditor
-        value={project.personalInfo}
-        onChange={(personalInfo) => onChange({ ...project, personalInfo })}
-      />
+      <ScrollArea h="calc(100dvh - 180px)" type="scroll">
+        <PersonalInfoSectionEditor
+          value={project.personalInfo}
+          onChange={(personalInfo) => onChange({ ...project, personalInfo })}
+        />
 
-      <Accordion variant="separated" multiple defaultValue={project.sections.map((section) => section.id)}>
-        {project.sections.map((section, index) => (
-          <CvSectionCard
-            key={section.id}
-            section={section}
-            index={index}
-            count={project.sections.length}
-            onChange={updateSection}
-            onMove={moveSection}
-            onDelete={(id) =>
+        <Accordion
+          variant="separated" 
+          multiple defaultValue={project.sections.map((section) => section.id)}
+          mt="sm"
+        >
+          {project.sections.map((section, index) => (
+            <CvSectionCard
+              key={section.id}
+              section={section}
+              index={index}
+              count={project.sections.length}
+              onChange={updateSection}
+              onMove={moveSection}
+              onDelete={(id) =>
+                onChange({
+                  ...project,
+                  sections: project.sections.filter((item) => item.id !== id),
+                })
+              }
+            />
+          ))}
+        </Accordion>
+
+        <Group align="end">
+          <Select
+            label="Add Section"
+            placeholder="Select a section"
+            data={avaliableSectionOptions}
+            value={null}
+            onChange={(value) => {
+              const option = avaliableSectionOptions.find(
+                (item) => item.value === value,
+              );
+              if (!option) return;
+
               onChange({
                 ...project,
-                sections: project.sections.filter((item) => item.id !== id),
+                sections: [...project.sections, createSection(option.value)],
               })
-            }
+            }}
+            style={{ flex: 1 }}
           />
-        ))}
-      </Accordion>
-
-      <Group align="end">
-        <Select
-          label="Add Section"
-          placeholder="Select a section"
-          data={avaliableSectionOptions}
-          value={null}
-          onChange={(value) => {
-            const option = avaliableSectionOptions.find(
-              (item) => item.value === value,
-            );
-            if (!option) return;
-
-            onChange({
-              ...project,
-              sections: [...project.sections, createSection(option.value)],
-            })
-          }}
-          style={{ flex: 1 }}
-        />
-      </Group>
-      
-      <Modal
-        opened={deleteOpened}
-        onClose={deleteModal.close}
-        title="Delete Project?"
-        centered
-      >
-        <Stack>
-          <Text>
-            Project will be permanently deleted. This action cannot be undone.
-          </Text>
-          <Group justify="flex-end">
-            <Button variant="default" onClick={deleteModal.close} disabled={deleting}>
-              Cancel
-            </Button>
-            <Button color="red" onClick={() => confirmDeleteProject()} loading={deleting}>
-              Delete
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
+        </Group>
+        
+        <Modal
+          opened={deleteOpened}
+          onClose={deleteModal.close}
+          title="Delete Project?"
+          centered
+        >
+          <Stack>
+            <Text>
+              Project will be permanently deleted. This action cannot be undone.
+            </Text>
+            <Group justify="flex-end">
+              <Button variant="default" onClick={deleteModal.close} disabled={deleting}>
+                Cancel
+              </Button>
+              <Button color="red" onClick={() => confirmDeleteProject()} loading={deleting}>
+                Delete
+              </Button>
+            </Group>
+          </Stack>
+        </Modal>
+      </ScrollArea>
     </Stack>
   )
 }
