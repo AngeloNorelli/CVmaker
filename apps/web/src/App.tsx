@@ -239,7 +239,7 @@ export default function App() {
             </>
           ) : (
             cvProject && (
-              <div style={{ height: "calc(100dvh - 120px)", minHeight: 0 }}>
+              <div style={{ height: "calc(100dvh - 100px)", minHeight: 0 }}>
                 <Allotment>
                   <Allotment.Pane minSize={320}>
                     <CvEditor 

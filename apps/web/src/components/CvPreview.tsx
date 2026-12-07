@@ -1,6 +1,18 @@
 import type { CvProject, CvSection } from "@cvmaker/cv-core";
-import { Stack, Text, Title } from "@mantine/core";
+import { 
+  Stack,
+  Text,
+  Title,
+  ActionIcon,
+  Group,
+} from "@mantine/core";
 import "./CvPreview.css";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { IconZoomOut, IconZoomIn, IconZoomReset } from '@tabler/icons-react';
+
+const MIN_ZOOM = 0.25;
+const MAX_ZOOM = 2;
+const ZOOM_STEP = 0.1;
 
 type Props = {
   project: Readonly<CvProject>;
@@ -123,6 +135,77 @@ function SectionContent({ section }: Readonly<{ section: CvSection }>) {
 }
 
 export default function CvPreview({ project }: Readonly<Props>) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+  const [autoFit, setAutoFit] = useState(true);
+  const [pageDimensions, setPageDimensions] = useState({ 
+    width: 0, 
+    height: 0, 
+  });
+
+  const measureAndFit = useCallback((forceFit = false) => {
+    const stage = stageRef.current;
+    const page = pageRef.current;
+
+    if (!stage || !page) return;
+
+    const width = page.offsetWidth;
+    const height = page.offsetHeight;
+
+    if (width === 0 || height === 0) return;
+
+    setPageDimensions((current) =>
+      current.width === width && current.height === height
+        ? current
+        : { width, height },
+    );
+
+    if (!autoFit && !forceFit) return;
+
+    const availableWidth = stage.clientWidth - 48;
+    const availableHeight = stage.clientHeight - 32;
+
+    if (availableWidth <= 0 || availableHeight <= 0) return;
+
+    const fittedZoom = Math.min(
+      availableWidth / width,
+      availableHeight / height,
+      MAX_ZOOM,
+    );
+
+    setZoom(Math.max(0.01, fittedZoom));
+  }, [autoFit]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    const page = pageRef.current;
+
+    if (!stage || !page) return;
+
+    const observer = new ResizeObserver(() => measureAndFit());
+    observer.observe(stage);
+    observer.observe(page);
+    measureAndFit();
+
+    return () => observer.disconnect();
+  }, [measureAndFit]);
+
+  function changeZoom(amount: number) {
+    setAutoFit(false);
+    setZoom((current) =>
+      Math.min(
+        MAX_ZOOM,
+        Math.max(MIN_ZOOM, Math.round((current + amount) * 100) / 100),
+      ),
+    );
+  }
+
+  function fitToView() {
+    setAutoFit(true);
+    measureAndFit(true);
+  }
+
   const pageSize =
     project.page.size === "A4"
       ? { width: "210mm", minHeight: "297mm" }
@@ -130,59 +213,110 @@ export default function CvPreview({ project }: Readonly<Props>) {
 
   return (
     <div className="cv-preview">
-      <div
-        className="cv-page"
-        style={{
-          ...pageSize,
-          padding: `${project.page.marginsMm.top}mm ${project.page.marginsMm.right}mm ${project.page.marginsMm.bottom}mm ${project.page.marginsMm.left}mm`,
-          fontFamily: project.style.fontFamily,
-          fontSize: `${project.style.fontSizePt}pt`,
-          lineHeight: project.style.lineHeight,
-          color: project.style.textColor,
-        }}
+      <Group
+        className="cv-preview__toolbar"
+        gap="xs"
+        role="group"
+        aria-label="Preview zoom controls"
       >
-        <header className="cv-page__header">
-          <Title
-            order={1}
-            className="cv-page__name"
-            style={{ color: project.style.accentColor }}
+        <ActionIcon
+          variant="default"
+          aria-label="Zoom out"
+          disabled={zoom <= MIN_ZOOM}
+          onClick={() => changeZoom(-ZOOM_STEP)}
+        >
+          <IconZoomOut stroke={2} />
+        </ActionIcon>
+
+        <Text size="sm" className="cv-preview__zoom-value">
+          {Math.round(zoom * 100)}%
+        </Text>
+
+        <ActionIcon
+          variant="default"
+          aria-label="Zoom in"
+          disabled={zoom >= MAX_ZOOM}
+          onClick={() => changeZoom(ZOOM_STEP)}
+        >
+          <IconZoomIn stroke={2} />
+        </ActionIcon>
+
+        <ActionIcon
+          variant="default"
+          aria-label="Fit to view"
+          disabled={autoFit}
+          aria-pressed={autoFit}
+          onClick={fitToView}
+        >
+          <IconZoomReset stroke={2} />
+        </ActionIcon>
+      </Group>
+
+      <div ref={stageRef} className="cv-preview__stage">
+        <div
+          className="cv-preview__canvas"
+          style={{
+            width: pageDimensions.width * zoom,
+            height: pageDimensions.height * zoom,
+          }}
+        >
+          <div
+            className="cv-page"
+            ref={pageRef}
+            style={{
+              ...pageSize,
+              padding: `${project.page.marginsMm.top}mm ${project.page.marginsMm.right}mm ${project.page.marginsMm.bottom}mm ${project.page.marginsMm.left}mm`,
+              fontFamily: project.style.fontFamily,
+              fontSize: `${project.style.fontSizePt}pt`,
+              lineHeight: project.style.lineHeight,
+              color: project.style.textColor,
+              transform: `scale(${zoom})`,
+            }}
           >
-            {project.personalInfo.fullName}
-          </Title>
+            <header className="cv-page__header">
+              <Title
+                order={1}
+                className="cv-page__name"
+                style={{ color: project.style.accentColor }}
+              >
+                {project.personalInfo.fullName}
+              </Title>
 
-          {project.personalInfo.headline && (
-            <Text size="lg">{project.personalInfo.headline}</Text>
-          )}
+              {project.personalInfo.headline && (
+                <Text size="lg">{project.personalInfo.headline}</Text>
+              )}
 
-          <Text size="sm" c="dimmed">
-            {[
-              project.personalInfo.email,
-              project.personalInfo.phone,
-              project.personalInfo.location,
-              project.personalInfo.website,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </Text>
-        </header>
+              <Text size="sm" c="dimmed">
+                {[
+                  project.personalInfo.email,
+                  project.personalInfo.phone,
+                  project.personalInfo.location,
+                  project.personalInfo.website,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </Text>
+            </header>
 
-        <Stack gap="md">
-          {project.sections
-            .filter((section) => section.visible && hasContent(section))
-            .map((section) => (
-              <section className="cv-page__section" key={section.id}>
-                <Title
-                  order={2}
-                  className="cv-page__section-title"
-                  style={{ color: project.style.accentColor }}
-                >
-                  {section.title}
-                </Title>
-                <SectionContent section={section} />
-              </section>
-            ))}
-        </Stack>
+            <Stack gap="md">
+              {project.sections
+                .filter((section) => section.visible && hasContent(section))
+                .map((section) => (
+                  <section className="cv-page__section" key={section.id}>
+                    <Title
+                      order={2}
+                      className="cv-page__section-title"
+                      style={{ color: project.style.accentColor }}
+                    >
+                      {section.title}
+                    </Title>
+                    <SectionContent section={section} />
+                  </section>
+                ))}
+            </Stack>
+          </div>
+        </div>
+        </div>
       </div>
-    </div>
   );
 }

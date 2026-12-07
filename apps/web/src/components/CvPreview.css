@@ -1,15 +1,44 @@
 .cv-preview {
+  position: relative;
   height: 100%;
+  overflow: hidden;
+}
+
+.cv-preview__toolbar {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+}
+
+.cv-preview__zoom-value {
+  min-width: 40px;
+  text-align: center;
+}
+
+.cv-preview__stage {
+  position: absolute;
+  inset: 44px 0 0;
+  box-sizing: border-box;
   overflow: auto;
-  padding: 24px;
+  padding: 8px 24px 24px;
   background: var(--mantine-color-dark-8);
 }
 
+.cv-preview__canvas {
+  position: relative;
+  margin: 0;
+}
+
 .cv-page {
+  position: absolute;
+  top: 0;
+  left: 0;
   box-sizing: border-box;
-  margin: 0 auto;
+  margin: 0;
   background: #fff;
   box-shadow: 0 4px 24px rgb(0 0 0 / 28%);
+  transform-origin: top left;
 }
 
 .cv-page__header {
